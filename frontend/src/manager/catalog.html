@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление каталогом — Котобус</title>
+    <script>
+        const flag = localStorage.getItem('isAuthenticated');
+        if (flag !== 'true') {
+            location.replace('/login');
+        } else {
+            const role = localStorage.getItem('role');
+            if (role !== 'Менеджер' && role !== 'MANAGER') {
+                location.replace('/profile');
+            } else {
+                window.authPromise = fetch('/auth/profile', { credentials: 'include' })
+                    .then(r => {
+                        if (r.status === 401) { location.replace('/login'); return null; }
+                        if (r.status === 403 || !r.ok) { location.replace('/profile'); return null; }
+                        return r.json();
+                    })
+                    .then(res => {
+                        if (!res || res.success === false || !res.data?.auth) {
+                            localStorage.removeItem('isAuthenticated');
+                            location.replace('/login');
+                            return null;
+                        }
+                        const auth = res.data.auth;
+                        if (auth.role !== 'Менеджер' && auth.role !== 'MANAGER') {
+                            location.replace('/profile');
+                            return null;
+                        }
+                        return auth;
+                    })
+                    .catch(() => { location.replace('/login'); return null; });
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/manager.css">
+</head>
+<body>
+
+@@include('../partials/header.html')
+
+<main class="manager-page">
+    <div class="container">
+
+        <a href="/manager" class="back-link">← В панель менеджера</a>
+
+        <!-- Шапка раздела -->
+        <div class="manager-hero">
+            <div class="manager-hero__info">
+                <div class="manager-hero__icon" id="categoryIcon">📦</div>
+                <div>
+                    <h1 class="manager-hero__title" id="categoryTitle">Загрузка...</h1>
+                    <p class="manager-hero__subtitle" id="categorySubtitle">Управление позициями, ценами и остатками</p>
+                </div>
+            </div>
+
+            <div class="manager-hero__actions">
+                <div class="manager-badge">
+                    <span class="manager-badge__dot"></span>
+                    <span id="managerScopeText">Режим: Супер-менеджер</span>
+                </div>
+                <button type="button" class="btn btn--primary" id="addItemBtn">+ Добавить позицию</button>
+            </div>
+        </div>
+
+        <!-- Панель поиска и фильтрации -->
+        <div class="manager-toolbar">
+            <div class="manager-toolbar__filters">
+                <input type="text" id="searchInput" class="manager-input" placeholder="Поиск по названию или SKU...">
+                <select id="establishmentFilter" class="manager-select" style="display: none;">
+                    <option value="ALL">Все предприятия</option>
+                </select>
+            </div>
+            <div class="manager-badge" style="background: var(--surface); color: var(--text-muted); font-weight: 600;">
+                Показано: <span id="itemsCount" style="color: var(--text); font-weight: 700;">0</span>
+            </div>
+        </div>
+
+        <!-- Таблица товаров -->
+        <div class="manager-table-wrap">
+            <table class="manager-table">
+                <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Название и описание</th>
+                    <th>Предприятие</th>
+                    <th>Характеристики</th>
+                    <th>Цена</th>
+                    <th>Остаток</th>
+                    <th style="width: 100px;">Действия</th>
+                </tr>
+                </thead>
+                <tbody id="catalogTableBody">
+                <tr>
+                    <td colspan="7" class="manager-empty">Загрузка данных...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</main>
+
+@@include('../partials/footer.html')
+
+<script src="/js/api.js"></script>
+<script src="/js/manager/catalog.js"></script>
+</body>
+</html>

@@ -1,6 +1,5 @@
 package delivery_service.entity;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -15,9 +14,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Product extends BaseItem {
-
-    @Column(nullable = false)
-    private String store;
 
     private int weight;
     private int calories;

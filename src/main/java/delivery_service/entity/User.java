@@ -58,6 +58,14 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private boolean isActive = true;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "establishment_id")
+    private Establishment establishment;
+
+    public boolean isSuperManager() {
+        return this.role == USER_ROLE.MANAGER && this.establishment == null;
+    }
+
     public User (String login, String name, String password) {
         this.login = login;
         this.name = name;

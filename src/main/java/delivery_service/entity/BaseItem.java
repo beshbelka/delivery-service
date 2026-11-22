@@ -30,4 +30,8 @@ public abstract class BaseItem {
     @Column(nullable = false, unique = true, length = 20, updatable = false)
     private String sku;
 
+    @ManyToOne
+    @JoinColumn(name = "establishment_id", nullable = false)
+    private Establishment establishment;
+
 }

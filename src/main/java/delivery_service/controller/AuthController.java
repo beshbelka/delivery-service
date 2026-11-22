@@ -5,6 +5,7 @@ import delivery_service.DTO.request.ChangePasswordRequest;
 import delivery_service.DTO.request.EditProfileRequest;
 import delivery_service.DTO.request.LoginRequest;
 import delivery_service.DTO.request.RegisterRequest;
+import delivery_service.DTO.response.AuthResponse;
 import delivery_service.DTO.response.OrdersResponse;
 import delivery_service.DTO.response.UserDataResponse;
 import delivery_service.entity.User;
@@ -16,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -38,12 +40,11 @@ public class AuthController {
     }
 
     @GetMapping("/profile")
-    public ApiResponse<Void> getAuth(Authentication authentication) {
-        if (authentication.isAuthenticated()) {
-            return ApiResponse.success();
-        } else {
+    public ApiResponse<AuthResponse> getAuth(@AuthenticationPrincipal User user) {
+        if (user == null || !user.isActive()) {
             return ApiResponse.error();
         }
+        return ApiResponse.success(Map.of("auth", AuthResponse.from(user)));
     }
 
     @PostMapping("/login")

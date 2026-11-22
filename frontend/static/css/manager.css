@@ -1,0 +1,378 @@
+/* =========================================================
+   BASE MANAGER LAYOUT & SHARED COMPONENTS
+   ========================================================= */
+
+.manager-page {
+    padding: 40px 0 80px;
+    min-height: calc(100vh - 260px);
+    background:
+            radial-gradient(circle at 10% 15%, rgba(184, 220, 198, 0.45), transparent 40%),
+            radial-gradient(circle at 90% 80%, rgba(247, 196, 168, 0.45), transparent 45%),
+            var(--bg);
+}
+
+/* ---------- Navigation ---------- */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    transition: color .15s;
+}
+
+.back-link:hover {
+    color: var(--mint-deep);
+}
+
+/* ---------- Hero Header (общий для хаба и внутренних страниц) ---------- */
+.manager-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 32px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+.manager-hero__info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.manager-hero__icon {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+}
+
+.manager-hero__title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 6px;
+}
+
+.manager-hero__subtitle {
+    font-size: 15.5px;
+    color: var(--text-muted);
+}
+
+.manager-hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Бейдж режима доступа */
+.manager-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--butter);
+    color: #5c4308;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+}
+
+.manager-badge__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #cfa233;
+}
+
+/* =========================================================
+   HUB GRID & CARDS (Главная страница /manager)
+   ========================================================= */
+
+.manager-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.manager-card {
+    padding: 26px 24px;
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 190px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s ease;
+}
+
+.manager-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* Неактивные карточки (в разработке) */
+.manager-card--disabled {
+    opacity: 0.65;
+    cursor: default;
+    box-shadow: none;
+}
+
+.manager-card--disabled:hover {
+    box-shadow: none;
+}
+
+.manager-card--mint     { background: var(--mint); }
+.manager-card--peach    { background: var(--peach); }
+.manager-card--lavender { background: var(--lavender); }
+.manager-card--butter   { background: var(--butter); }
+.manager-card--sky      { background: var(--sky); }
+.manager-card--rose     { background: var(--rose); }
+
+.manager-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.manager-card__icon {
+    font-size: 30px;
+    line-height: 1;
+}
+
+.manager-card__arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    transition: background .15s;
+}
+
+.manager-card:hover .manager-card__arrow {
+    background: #fff;
+}
+
+.manager-card__title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.manager-card__text {
+    font-size: 13.5px;
+    color: rgba(43, 39, 36, 0.75);
+    line-height: 1.5;
+    flex: 1;
+}
+
+.manager-card__tag {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: rgba(43, 39, 36, 0.9);
+    margin-top: 4px;
+}
+
+/* =========================================================
+   SHARED CRUD TOOLBAR & TABLE (Для внутренних разделов)
+   ========================================================= */
+
+.manager-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.manager-toolbar__filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 260px;
+}
+
+.manager-input,
+.manager-select {
+    padding: 11px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.manager-input {
+    width: 100%;
+    max-width: 340px;
+}
+
+.manager-input:focus,
+.manager-select:focus {
+    border-color: var(--mint-deep);
+    box-shadow: 0 0 0 3px rgba(95, 163, 131, 0.15);
+}
+
+/* Карточка-контейнер для таблицы */
+.manager-table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+}
+
+.manager-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.manager-table th {
+    padding: 14px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.manager-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.manager-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.manager-table tbody tr:hover {
+    background: rgba(235, 227, 214, 0.45);
+}
+
+/* Кнопки действий в строках */
+.table-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-icon {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background .15s, border-color .15s, color .15s;
+}
+
+.btn-icon:hover {
+    background: var(--surface-2);
+    border-color: var(--mint-deep);
+}
+
+.btn-icon--danger:hover {
+    background: var(--rose);
+    border-color: var(--rose-deep);
+    color: #5c1927;
+}
+
+/* Бейджи в таблице */
+.pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.pill--mint     { background: var(--mint); color: #1f4d38; }
+.pill--peach    { background: var(--peach); color: #63280e; }
+.pill--lavender { background: var(--lavender); color: #3b265e; }
+.pill--butter   { background: var(--butter); color: #5c4308; }
+.pill--sky      { background: var(--sky); color: #18435e; }
+.pill--rose     { background: var(--rose); color: #5c1927; }
+
+/* Пустое состояние */
+.manager-empty {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+    .manager-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .manager-hero__title {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 720px) {
+    .manager-page {
+        padding: 28px 0 56px;
+    }
+    .manager-hero__info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+    .manager-grid {
+        grid-template-columns: 1fr;
+    }
+    .manager-toolbar__filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .manager-input {
+        max-width: none;
+    }
+}

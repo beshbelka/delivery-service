@@ -50,6 +50,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(pages -> pages
                         .requestMatchers(Path.ANONYMOUS).anonymous()
                         .requestMatchers(Path.PERMIT_ALL).permitAll()
+                        .requestMatchers(Path.MANAGER).hasRole("MANAGER")
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .accessDeniedHandler((request, response, accessDeniedException) -> {

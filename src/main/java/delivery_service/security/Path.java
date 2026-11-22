@@ -10,4 +10,8 @@ public class Path {
     public static final String[] PERMIT_ALL = {
             "/services/data/**"
     };
+
+    public static final String[] MANAGER = {
+            "/api/manager/**"
+    };
 }

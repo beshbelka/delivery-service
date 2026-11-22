@@ -13,9 +13,21 @@
         } else {
             fetch('/auth/profile', { credentials: 'include' })
                 .then(r => {
-                    if (r.status === 401) location.replace('/login');
+                    if (r.status === 401) {
+                        location.replace('/login');
+                        return null;
+                    }
+                    return r.json();
+                })
+                .then(res => {
+                    if (res && res.success === false) {
+                        localStorage.removeItem('isAuthenticated');
+                        location.replace('/login');
+                    }
                 });
         }
+    </script>
+
     </script>
 </head>
 <body>
@@ -69,6 +81,9 @@
                 <button type="button" class="btn btn--primary" id="changePasswordBtn">Сменить пароль</button>
                 <button type="button" class="btn btn--ghost" id="logoutButton">Выйти</button>
                 <button type="button" class="btn btn--danger" id="deleteAccountBtn">Удалить аккаунт</button>
+                <a href="/manager" id="managerPanelBtn" class="btn btn--primary" style="display: none;">
+                    Панель менеджера
+                </a>
             </div>
 
             <div class="profile-actions" id="editActions" style="display: none;">

@@ -4,5 +4,7 @@ public enum ITEM_TYPE {
     FOOD,
     FLOWER,
     PRODUCT,
-    MEDICINE
+    MEDICINE,
+    FREIGHT,
+    PACKAGE;
 }

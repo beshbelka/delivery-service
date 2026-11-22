@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель менеджера — Котобус</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/manager.css">
+    <script>
+        if (localStorage.getItem('isAuthenticated') !== 'true') {
+            location.replace('/login');
+        } else {
+            if (localStorage.getItem('role') !== 'Менеджер') {
+                location.replace('/profile');
+            } else {
+                window.authPromise = fetch('/auth/profile', { credentials: 'include' })
+                    .then(r => {
+                        if (r.status === 401) {
+                            location.replace('/login');
+                            return null;
+                        }
+                        if (r.status === 403 || !r.ok) {
+                            location.replace('/profile');
+                            return null;
+                        }
+                        return r.json();
+                    })
+                    .then(res => {
+                        if (!res || res.success === false || !res.data?.auth) {
+                            localStorage.removeItem('isAuthenticated');
+                            location.replace('/login');
+                            return null;
+                        }
+                        const auth = res.data.auth;
+                        if (auth.role !== 'Менеджер') {
+                            location.replace('/profile');
+                            return null;
+                        }
+                        return auth;
+                    })
+                    .catch(() => {
+                        location.replace('/login');
+                        return null;
+                    });
+            }
+        }
+    </script>
+
+</head>
+<body>
+
+@@include('../partials/header.html')
+
+<main class="manager-page">
+    <div class="container">
+
+        <!-- Навигация назад -->
+        <a href="/profile" class="back-link">← В личный кабинет</a>
+
+        <!-- Единая шапка для всех страниц менеджера -->
+        <div class="manager-hero">
+            <div class="manager-hero__info">
+                <div class="manager-hero__icon">🛠️</div>
+                <div>
+                    <h1 class="manager-hero__title">Панель менеджера</h1>
+                    <p class="manager-hero__subtitle">Управление заказами, заведениями и ассортиментом сервиса</p>
+                </div>
+            </div>
+
+            <div class="manager-badge">
+                <span class="manager-badge__dot"></span>
+                <span id="managerScopeText">Режим: Супер-менеджер</span>
+            </div>
+        </div>
+
+        <!-- Сетка разделов -->
+        <h2 class="section-title">Разделы управления</h2>
+
+        <div class="manager-grid">
+
+            <!-- 1. Заказы -->
+            <a href="/manager/orders" class="manager-card manager-card--mint">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">📋</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Заказы</h3>
+                <p class="manager-card__text">Просмотр входящих заявок, состав корзин и смена статусов доставки</p>
+                <span class="manager-card__tag">Управление статусами</span>
+            </a>
+
+            <!-- 2. Предприятия -->
+            <a href="/manager/establishments" class="manager-card manager-card--butter">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">🏢</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Предприятия</h3>
+                <p class="manager-card__text">Рестораны, супермаркеты, аптеки и цветочные салоны партнёров</p>
+                <span class="manager-card__tag">Точки и заведения</span>
+            </a>
+
+            <!-- 3. Еда -->
+            <a href="/manager/food" class="manager-card manager-card--peach">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">🍕</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Еда из ресторанов</h3>
+                <p class="manager-card__text">Блюда, меню, калорийность, вес порций и наличие на кухне</p>
+                <span class="manager-card__tag">Каталог еды</span>
+            </a>
+
+            <!-- 4. Продукты -->
+            <a href="/manager/product" class="manager-card manager-card--sky">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">🛒</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Продукты</h3>
+                <p class="manager-card__text">Товары повседневного спроса, остатки на складе и цены магазинов</p>
+                <span class="manager-card__tag">Каталог продуктов</span>
+            </a>
+
+            <!-- 5. Аптека -->
+            <a href="/manager/medicine" class="manager-card manager-card--rose">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">💊</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Аптека</h3>
+                <p class="manager-card__text">Лекарства, витамины, медицинские изделия и количество в упаковке</p>
+                <span class="manager-card__tag">Каталог аптеки</span>
+            </a>
+
+            <!-- 6. Цветы -->
+            <a href="/manager/flower" class="manager-card manager-card--lavender">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">💐</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Цветы</h3>
+                <p class="manager-card__text">Готовые букеты, штучные цветы, состав и доступное количество</p>
+                <span class="manager-card__tag">Каталог цветов</span>
+            </a>
+
+            <!-- 7. Посылки -->
+            <a href="/manager/package" class="manager-card manager-card--mint">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">📦</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Посылки и документы</h3>
+                <p class="manager-card__text">Отправления по городу и области, трекинг и управление тарифами</p>
+                <span class="manager-card__tag">Каталог посылок</span>
+            </a>
+
+            <!-- 8. Грузоперевозки -->
+            <a href="/manager/freight" class="manager-card manager-card--butter">
+                <div class="manager-card__top">
+                    <span class="manager-card__icon">🚚</span>
+                    <span class="manager-card__arrow">→</span>
+                </div>
+                <h3 class="manager-card__title">Грузоперевозки</h3>
+                <p class="manager-card__text">Крупногабаритные заказы, автопарк и расписание рейсов</p>
+                <span class="manager-card__tag">Каталог перевозок</span>
+            </a>
+
+        </div>
+    </div>
+</main>
+
+@@include('../partials/footer.html')
+
+<script src="/js/manager/manager.js"></script>
+
+</body>
+</html>

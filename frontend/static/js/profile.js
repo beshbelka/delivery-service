@@ -10,6 +10,7 @@
         ordersCount: $('ordersCount'),
         notification:$('notification'),
         logoutBtn:   $('logoutButton'),
+        managerPanelBtn: $('managerPanelBtn'),
     };
 
     let currentUser = null;
@@ -292,6 +293,11 @@
         els.login.textContent       = user.login || '—';
         els.nameDisplay.textContent = user.name  || '—';
         els.role.textContent        = user.role  || 'Пользователь';
+
+        if (els.managerPanelBtn) {
+            const isManager = user.role === 'MANAGER' || user.role === 'Менеджер';
+            els.managerPanelBtn.style.display = isManager ? 'inline-block' : 'none';
+        }
 
         const avatarDisplay = document.getElementById('avatarDisplay');
         if (avatarDisplay) {

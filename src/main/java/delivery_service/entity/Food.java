@@ -14,9 +14,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Food extends BaseItem {
 
-    @Column(nullable = false)
-    private String restaurant;
-
     private boolean vegetarian;
     private int calories;
     private int weight;
