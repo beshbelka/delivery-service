@@ -1,13 +1,15 @@
 package delivery_service.service;
 
 import delivery_service.DTO.request.EditItemRequest;
-import delivery_service.entity.BaseItem;
 import delivery_service.entity.Product;
+import delivery_service.enums.ITEM_TYPE;
 import delivery_service.exception.ItemNotFoundException;
 import delivery_service.exception.NoItemsException;
 import delivery_service.repository.ProductRepository;
 import delivery_service.repository.ServicesInterface;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +18,15 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class ProductServices implements ServicesInterface {
+public class ProductService implements ServicesInterface<Product> {
 
     private final ProductRepository productRepository;
+    private final AccessControlService accessControlService;
+
+    @Override
+    public JpaRepository<Product, Long> getRepository() {
+        return productRepository;
+    }
 
     @Override
     public List<Product> getAll() {
@@ -30,8 +38,8 @@ public class ProductServices implements ServicesInterface {
     }
 
     @Override
-    public String getType() {
-        return "product";
+    public ITEM_TYPE getType() {
+        return ITEM_TYPE.PRODUCT;
     }
 
     @Override
@@ -43,6 +51,7 @@ public class ProductServices implements ServicesInterface {
     @Transactional
     public void edit(EditItemRequest request, Long establishmentId) {
         Product product = productRepository.findBysku(request.sku()).orElseThrow(ItemNotFoundException::new);
+        accessControlService.check(product.getEstablishment().getId(), establishmentId);
         product = editBase(product, request, establishmentId);
         if (request.weight() != null) product.setWeight(request.weight());
         if (request.calories() != null) product.setCalories(request.calories());

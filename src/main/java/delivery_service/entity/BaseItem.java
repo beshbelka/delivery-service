@@ -34,4 +34,6 @@ public abstract class BaseItem {
     @JoinColumn(name = "establishment_id", nullable = false)
     private Establishment establishment;
 
+    private boolean active;
+
 }

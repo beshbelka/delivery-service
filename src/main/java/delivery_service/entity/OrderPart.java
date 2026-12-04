@@ -41,4 +41,9 @@ public class OrderPart {
         items.add(item);
         item.setOrderPart(this);
     }
+
+    public void removeItem(OrderItem item) {
+        items.remove(item);
+        item.setOrderPart(null);
+    }
 }

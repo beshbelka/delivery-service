@@ -1,12 +1,17 @@
 package delivery_service.service;
 
+import delivery_service.DTO.request.DeleteItemRequest;
 import delivery_service.entity.*;
 import delivery_service.enums.ITEM_TYPE;
 import delivery_service.enums.ORDER_STATUS;
 import delivery_service.exception.*;
+import delivery_service.repository.OrderPartRepository;
 import delivery_service.repository.OrderRepository;
 import delivery_service.repository.ServicesInterface;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +26,9 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final UserService userService;
-    private final List<ServicesInterface> services;
+    private final List<ServicesInterface<? extends BaseItem>> services;
+    private final OrderPartRepository orderPartRepository;
+    private final AccessControlService accessControlService;
 
     public Order findCart(User user) {
         return orderRepository.findByUserIdAndStatus(user.getId(), ORDER_STATUS.CART)
@@ -38,13 +45,13 @@ public class OrderService {
     }
 
     @Transactional
-    public void addToCart(String login, String sku, ITEM_TYPE type, Integer count) {
-        User user = userService.findByLogin(login);
-        ServicesInterface servicesInterface = services.stream()
-                .filter(s -> s.getType().equalsIgnoreCase(type.toString().toLowerCase()))
+    public void addToCart(User user, String sku, ITEM_TYPE type, Integer count) {
+        ServicesInterface<? extends BaseItem> servicesInterface = services.stream()
+                .filter(s -> s.getType().equals(type))
                 .findFirst()
                 .orElseThrow(IllegalSkuTypeException::new);
         BaseItem item = servicesInterface.findBySku(sku).orElseThrow(ItemNotFoundException::new);
+        if (!item.isActive()) throw new ItemNotFoundException();
         Order cart = findCart(user);
         OrderPart part = cart.getParts().stream()
                 .filter(p -> p.getType() == type)
@@ -147,5 +154,32 @@ public class OrderService {
         }
         order.setStatus(ORDER_STATUS.CANCELLED);
         orderRepository.save(order);
+    }
+
+    @Transactional
+    public void delete(@Valid DeleteItemRequest request, Long establishmentId) {
+        ServicesInterface<? extends BaseItem> servicesInterface = services.stream()
+                .filter(s -> s.getType().equals(request.type()))
+                .findFirst()
+                .orElseThrow(IllegalSkuTypeException::new);
+        BaseItem item = servicesInterface.findBySku(request.sku()).orElseThrow(ItemNotFoundException::new);
+        accessControlService.check(item.getEstablishment().getId(), establishmentId);
+        List<OrderPart> carts = orderPartRepository.findByStatusAndType(ORDER_STATUS.CART, servicesInterface.getType());
+        for (OrderPart cart : carts) {
+            boolean removed = cart.getItems().removeIf(orderItem -> {
+                if (orderItem.getSku().equals(request.sku())) {
+                    orderItem.setOrderPart(null);
+                    return true;
+                }
+                return false;
+            });
+            if (removed) {
+                Order order = cart.getOrder();
+                if (cart.getItems().isEmpty()) {
+                    order.getParts().remove(cart);
+                }
+                recalculateTotalPrice(order);
+            }
+        }
     }
 }

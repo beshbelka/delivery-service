@@ -14,7 +14,9 @@ import delivery_service.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.core.ObjectReadContext;
 
 import java.util.List;
 import java.util.Map;
@@ -24,7 +26,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ServicesController {
 
-    private final List<ServicesInterface> services;
+    private final List<ServicesInterface<? extends BaseItem>> services;
     private final TokenService tokenService;
     private final UserService userService;
     private final OrderService orderService;
@@ -32,11 +34,12 @@ public class ServicesController {
     @GetMapping("/data/{type}")
     public ApiResponse<List<?>> getData(@PathVariable String type,
                                         HttpServletRequest request) {
-        ServicesInterface servicesInterface = services.stream()
-                .filter(s -> s.getType().equalsIgnoreCase(type))
+        ITEM_TYPE itemType = ITEM_TYPE.getType(type);
+        ServicesInterface<? extends BaseItem> servicesInterface = services.stream()
+                .filter(s -> s.getType().equals(itemType))
                 .findFirst()
                 .orElseThrow(IllegalSkuTypeException::new);
-        List<? extends BaseItem> items = servicesInterface.getAll();
+        List<? extends BaseItem> items = servicesInterface.getAllActive();
         User user = userService.findByLogin(tokenService.extractLogin(tokenService.extractTokenFromCookies(request)));
         List<String> skus = orderService.getCartSkus(user);
         return ApiResponse.success(Map.of("items", items,
@@ -45,12 +48,10 @@ public class ServicesController {
 
     @PostMapping("/add")
     public ApiResponse<Void> addToCart(@Valid @RequestBody AddToCartRequest addToCartRequest,
-                                 HttpServletRequest request) {
+                                       @AuthenticationPrincipal User user) {
         String sku = addToCartRequest.sku();
         ITEM_TYPE type = SkuTypeService.getTypeOfSku(sku);
-        String token = tokenService.extractTokenFromCookies(request);
-        String login = tokenService.extractLogin(token);
-        orderService.addToCart(login, sku, type, addToCartRequest.count());
+        orderService.addToCart(user, sku, type, addToCartRequest.count());
         return ApiResponse.success();
     }
 }

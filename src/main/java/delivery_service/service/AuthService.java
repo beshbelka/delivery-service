@@ -8,10 +8,7 @@ import delivery_service.entity.Order;
 import delivery_service.entity.OrderPart;
 import delivery_service.entity.User;
 import delivery_service.enums.USER_ROLE;
-import delivery_service.exception.AccountDeletedException;
-import delivery_service.exception.LoginAlreadyTakenException;
-import delivery_service.exception.LoginFailedException;
-import delivery_service.exception.UserNotFoundException;
+import delivery_service.exception.*;
 import delivery_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
