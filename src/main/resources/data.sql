@@ -55,7 +55,7 @@ INSERT INTO product (name, description, price, stock_quantity, sku, establishmen
     ('Сметана 20%', 'Сметана из натуральных сливок', 130.0, 50, 'PROD-000010', (SELECT id FROM establishment WHERE name = 'ВкусВилл'), 300, 400, true)
 ON CONFLICT (sku) DO NOTHING;
 
-INSERT INTO pharmacy (name, description, price, stock_quantity, sku, establishment_id, count, active) VALUES
+INSERT INTO medicine (name, description, price, stock_quantity, sku, establishment_id, count, active) VALUES
     ('Парацетамол', 'Таблетки 500 мг, 20 шт', 45.0, 300, 'MED-000001', (SELECT id FROM establishment WHERE name = 'Аптека 36.6'),10, true),
     ('Ибупрофен', 'Таблетки 400 мг, 20 шт', 85.0, 250, 'MED-000002', (SELECT id FROM establishment WHERE name = 'Аптека 36.6'), 20, true),
     ('Активированный уголь', 'Таблетки 250 мг, 10 шт', 25.0, 400, 'MED-000003', (SELECT id FROM establishment WHERE name = 'ГорЗдрав'), 10, true),
@@ -76,3 +76,8 @@ INSERT INTO flower (name, description, price, stock_quantity, sku, establishment
     ('Орхидея', 'Орхидея Фаленопсис в горшке', 800.0, 25, 'FLWR-000007', (SELECT id FROM establishment WHERE name = 'Цветочный рай'), 1, true),
     ('Подсолнух', 'Одиночный подсолнух', 100.0, 50, 'FLWR-000008', (SELECT id FROM establishment WHERE name = 'Цветы 24'), 1, true)
 ON CONFLICT (sku) DO NOTHING;
+
+CREATE SEQUENCE IF NOT EXISTS seq_product_sku START WITH 10 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS seq_medicine_sku START WITH 8 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS seq_food_sku START WITH 10 INCREMENT BY 1;
+CREATE SEQUENCE IF NOT EXISTS seq_flower_sku START WITH 8 INCREMENT BY 1;

@@ -22,7 +22,8 @@
         search:      document.getElementById('searchInput'),
         estFilter:   document.getElementById('establishmentFilter'),
         count:       document.getElementById('itemsCount'),
-        tbody:       document.getElementById('catalogTableBody')
+        tbody:       document.getElementById('catalogTableBody'),
+        addBtn:      document.getElementById('addItemBtn')   // ← add this
     };
 
     let allItems = [];
@@ -99,9 +100,8 @@
             const isInactive = item.active === false;
             const rowStyle = isInactive ? ' style="opacity: 0.48; background: #fafafa;"' : '';
             const deleteBtnHtml = isInactive
-                ? ''
+                ? '<button type="button" class="btn-icon" title="Восстановить" data-restore-sku="' + escapeHtml(item.sku) + '">↺</button>'
                 : '<button type="button" class="btn-icon btn-icon--danger" title="Удалить" data-delete-sku="' + escapeHtml(item.sku) + '">🗑</button>';
-
             return '<tr' + rowStyle + '>' +
                 '<td><span class="pill ' + meta.pill + '">' + escapeHtml(item.sku) + '</span></td>' +
                 '<td>' +
@@ -240,7 +240,6 @@
             }
 
             const payload = {
-                sku: item.sku,
                 type: currentType,
                 name: nameVal,
                 description: descVal,
@@ -302,6 +301,13 @@
             const item = allItems.find(i => i.sku === sku);
             if (item) openDeleteModal(item);
         }
+
+        const restoreBtn = e.target.closest('[data-restore-sku]');
+        if (restoreBtn) {
+            const sku = restoreBtn.dataset.restoreSku;
+            const item = allItems.find(i => i.sku === sku);
+            if (item) openRestoreModal(item);
+        }
     });
 
     async function loadCatalog() {
@@ -340,6 +346,211 @@
     }
     els.search.addEventListener('input', renderTable);
     els.estFilter.addEventListener('change', renderTable);
+    els.addBtn.addEventListener('click', openCreateModal);
+
+    function openCreateModal() {
+        const existing = document.getElementById('createItemModal');
+        if (existing) existing.remove();
+
+        const hasWeight   = ['FOOD', 'PRODUCT'].includes(currentType);
+        const hasCalories = ['FOOD', 'PRODUCT'].includes(currentType);
+        const hasCount    = ['MEDICINE', 'FLOWER'].includes(currentType);
+        const hasVegan    = currentType === 'FOOD';
+        const isSuperManager = managerEstId === null;
+
+        const modal = document.createElement('div');
+        modal.id = 'createItemModal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
+
+        let fieldsHtml =
+            '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+            'Название <span style="color:#d32f2f;">*</span>' +
+            '<input type="text" name="name" placeholder="Название товара" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;">' +
+            '</label>' +
+            '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+            'Описание <span style="color:#d32f2f;">*</span>' +
+            '<textarea name="description" rows="2" placeholder="Описание товара" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;resize:vertical;"></textarea>' +
+            '</label>' +
+            '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+            'Цена (₽, мин. 1) <span style="color:#d32f2f;">*</span>' +
+            '<input type="number" name="price" step="any" min="1" placeholder="0" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;">' +
+            '</label>' +
+            '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+            'Остаток (шт., мин. 0) <span style="color:#d32f2f;">*</span>' +
+            '<input type="number" name="stockQuantity" min="0" placeholder="0" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;">' +
+            '</label>';
+
+        if (isSuperManager) {
+            fieldsHtml +=
+                '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+                'ID предприятия <span style="color:#d32f2f;">*</span>' +
+                '<input type="number" name="establishmentId" min="1" placeholder="ID предприятия" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;">' +
+                '</label>';
+        }
+
+        if (hasWeight) {
+            fieldsHtml +=
+                '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+                'Вес (г)' +
+                '<input type="number" name="weight" min="1" placeholder="0" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;">' +
+                '</label>';
+        }
+        if (hasCalories) {
+            fieldsHtml +=
+                '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+                'Калорийность (ккал)' +
+                '<input type="number" name="calories" min="0" placeholder="0" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;">' +
+                '</label>';
+        }
+        if (hasCount) {
+            fieldsHtml +=
+                '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;">' +
+                'Количество в упаковке / букете (шт.)' +
+                '<input type="number" name="count" min="1" placeholder="0" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;">' +
+                '</label>';
+        }
+        if (hasVegan) {
+            fieldsHtml +=
+                '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">' +
+                '<input type="checkbox" name="vegetarian">' +
+                'Вегетарианское блюдо' +
+                '</label>';
+        }
+
+        modal.innerHTML =
+            '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.15);pointer-events:auto;max-height:90vh;overflow-y:auto;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
+            '<h3 style="margin:0;font-size:18px;">Добавить позицию (' + escapeHtml(meta.title) + ')</h3>' +
+            '<button type="button" id="closeCreateModal" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>' +
+            '</div>' +
+            '<form id="createItemForm" novalidate style="display:flex;flex-direction:column;gap:12px;">' +
+            fieldsHtml +
+            '<div id="createFormError" style="color:#d32f2f;font-size:13px;display:none;"></div>' +
+            '<div id="createModalActions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;"></div>' +
+            '</form>' +
+            '</div>';
+
+        const actionsBox = modal.querySelector('#createModalActions');
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = 'Отмена';
+        cancelBtn.style.cssText = 'padding:8px 16px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;pointer-events:auto;';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'submit';
+        saveBtn.textContent = 'Создать';
+        saveBtn.style.cssText = 'padding:8px 16px;border:none;background:#111;color:#fff;border-radius:8px;cursor:pointer;font-weight:600;pointer-events:auto;position:relative;z-index:1;';
+
+        actionsBox.append(cancelBtn, saveBtn);
+        document.body.appendChild(modal);
+
+        const close = () => modal.remove();
+        modal.querySelector('#closeCreateModal').addEventListener('click', close);
+        cancelBtn.addEventListener('click', close);
+        modal.addEventListener('click', e => { if (e.target === modal) close(); });
+
+        const formEl = modal.querySelector('#createItemForm');
+        const errEl = modal.querySelector('#createFormError');
+        let isSaving = false;
+
+        async function handleCreate(e) {
+            if (e) e.preventDefault();
+            if (isSaving) return;
+
+            const nameVal = formEl.name.value.trim();
+            const descVal = formEl.description.value.trim();
+            const priceNum = formEl.price.value !== '' ? Number(formEl.price.value) : NaN;
+            const stockNum = formEl.stockQuantity.value !== '' ? Number(formEl.stockQuantity.value) : NaN;
+
+            if (!nameVal) {
+                errEl.textContent = 'Введите название товара';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!descVal) {
+                errEl.textContent = 'Введите описание товара';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!Number.isFinite(priceNum) || priceNum < 1) {
+                errEl.textContent = 'Цена должна быть не меньше 1 ₽';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!Number.isFinite(stockNum) || stockNum < 0) {
+                errEl.textContent = 'Остаток должен быть не меньше 0';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (hasWeight && (formEl.weight.value === '' || Number(formEl.weight.value) < 1)) {
+                errEl.textContent = 'Укажите вес (не меньше 1 г)';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (hasCalories && (formEl.calories.value === '' || Number(formEl.calories.value) < 0)) {
+                errEl.textContent = 'Укажите калорийность (не меньше 0)';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (hasCount && (formEl.count.value === '' || Number(formEl.count.value) < 1)) {
+                errEl.textContent = 'Укажите количество (не меньше 1)';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            let estId = managerEstId;
+            if (isSuperManager) {
+                const estIdVal = formEl.establishmentId?.value;
+                if (!estIdVal) {
+                    errEl.textContent = 'Укажите ID предприятия';
+                    errEl.style.display = 'block';
+                    return;
+                }
+                estId = Number(estIdVal);
+            }
+
+            const payload = {
+                type: currentType,
+                establishmentId: estId,
+                price: priceNum,
+                stockQuantity: Math.floor(stockNum),
+                name: nameVal,
+                description: descVal,
+                weight: hasWeight && formEl.weight.value !== '' ? Number(formEl.weight.value) : null,
+                calories: hasCalories && formEl.calories.value !== '' ? Number(formEl.calories.value) : null,
+                count: hasCount && formEl.count.value !== '' ? Number(formEl.count.value) : null,
+                vegetarian: hasVegan ? formEl.vegetarian.checked : null
+            };
+
+            try {
+                isSaving = true;
+                errEl.style.display = 'none';
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Создание...';
+
+                const res = await API.post('/api/manager/create', payload);
+                if (res && res.success) {
+                    close();
+                    await loadCatalog();
+                } else {
+                    throw new Error(res?.message || 'Не удалось создать товар');
+                }
+            } catch (err) {
+                errEl.textContent = err.message || 'Ошибка при создании';
+                errEl.style.display = 'block';
+                isSaving = false;
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Создать';
+            }
+        }
+
+        formEl.addEventListener('submit', handleCreate);
+        saveBtn.addEventListener('click', e => {
+            if (saveBtn.type !== 'submit') handleCreate(e);
+        });
+    }
+
     init();
 
     function openDeleteModal(item) {
@@ -415,6 +626,80 @@
                 isDeleting = false;
                 confirmBtn.disabled = false;
                 confirmBtn.textContent = 'Удалить';
+            }
+        });
+    }
+
+    function openRestoreModal(item) {
+        const existing = document.getElementById('restoreItemModal');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'restoreItemModal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
+
+        modal.innerHTML =
+            '<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.15);">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+            '<h3 style="margin:0;font-size:18px;">Восстановить позицию?</h3>' +
+            '<button type="button" id="closeRestoreModal" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>' +
+            '</div>' +
+            '<p style="margin:0 0 12px;font-size:14px;color:#444;">' +
+            'Вернуть в каталог <strong>' + escapeHtml(item.name) + '</strong> (' + escapeHtml(item.sku) + ')?' +
+            '</p>' +
+            '<div id="restoreFormError" style="color:#d32f2f;font-size:13px;margin-bottom:12px;display:none;"></div>' +
+            '<div id="restoreModalActions" style="display:flex;justify-content:flex-end;gap:8px;"></div>' +
+            '</div>';
+
+        const actionsBox = modal.querySelector('#restoreModalActions');
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = 'Отмена';
+        cancelBtn.style.cssText = 'padding:8px 16px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;';
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.textContent = 'Восстановить';
+        confirmBtn.style.cssText = 'padding:8px 16px;border:none;background:#111;color:#fff;border-radius:8px;cursor:pointer;font-weight:600;';
+
+        actionsBox.append(cancelBtn, confirmBtn);
+        document.body.appendChild(modal);
+
+        const close = () => modal.remove();
+        modal.querySelector('#closeRestoreModal').addEventListener('click', close);
+        cancelBtn.addEventListener('click', close);
+        modal.addEventListener('click', e => { if (e.target === modal) close(); });
+
+        const errEl = modal.querySelector('#restoreFormError');
+        let isRestoring = false;
+
+        confirmBtn.addEventListener('click', async () => {
+            if (isRestoring) return;
+            try {
+                isRestoring = true;
+                errEl.style.display = 'none';
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Восстановление...';
+
+                const res = await API.patch('/api/manager/restore', {
+                    sku: item.sku,
+                    type: currentType
+                });
+
+                if (res && res.success) {
+                    item.active = true;
+                    renderTable();
+                    close();
+                } else {
+                    throw new Error(res?.message || 'Не удалось восстановить товар');
+                }
+            } catch (err) {
+                errEl.textContent = err.message || 'Ошибка при восстановлении';
+                errEl.style.display = 'block';
+                isRestoring = false;
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Восстановить';
             }
         });
     }

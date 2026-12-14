@@ -6,7 +6,7 @@ import delivery_service.entity.BaseItem;
 import delivery_service.entity.User;
 import delivery_service.enums.ITEM_TYPE;
 import delivery_service.exception.IllegalSkuTypeException;
-import delivery_service.repository.ServicesInterface;
+import delivery_service.service.ServicesInterface;
 import delivery_service.service.OrderService;
 import delivery_service.service.SkuTypeService;
 import delivery_service.service.TokenService;
@@ -16,7 +16,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import tools.jackson.core.ObjectReadContext;
 
 import java.util.List;
 import java.util.Map;

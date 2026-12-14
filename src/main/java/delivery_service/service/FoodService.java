@@ -1,16 +1,16 @@
 package delivery_service.service;
 
-import delivery_service.DTO.request.DeleteItemRequest;
+import delivery_service.DTO.request.CreateItemRequest;
 import delivery_service.DTO.request.EditItemRequest;
+import delivery_service.entity.Establishment;
 import delivery_service.entity.Food;
 import delivery_service.enums.ITEM_TYPE;
 import delivery_service.exception.ItemNotFoundException;
 import delivery_service.exception.NoItemsException;
+import delivery_service.repository.BaseItemRepository;
 import delivery_service.repository.FoodRepository;
-import delivery_service.repository.ServicesInterface;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +26,7 @@ public class FoodService implements ServicesInterface<Food> {
     private final AccessControlService accessControlService;
 
     @Override
-    public JpaRepository<Food, Long> getRepository() {
+    public BaseItemRepository<Food> getRepository() {
         return foodRepository;
     }
 
@@ -45,19 +45,30 @@ public class FoodService implements ServicesInterface<Food> {
     }
 
     @Override
-    public Optional<Food> findBySku(String sku) {
-        return foodRepository.findBySku(sku);
-    }
-
-    @Override
     @Transactional
     public void edit(EditItemRequest request, Long establishmentId) {
         Food food = foodRepository.findBySku(request.sku()).orElseThrow(ItemNotFoundException::new);
-        accessControlService.check(food.getEstablishment().getId(), establishmentId);
         food = editBase(food, request, establishmentId);
         if (request.vegetarian() != null) food.setVegetarian(request.vegetarian());
         if (request.calories() != null) food.setCalories(request.calories());
         if (request.weight() != null) food.setWeight(request.weight());
         foodRepository.save(food);
+    }
+
+    @Override
+    @Transactional
+    public void create(@Valid CreateItemRequest request, Establishment establishment) {
+        Food food = new Food();
+        accessControlService.check(food.getEstablishment().getId(), establishment.getId());
+        createBase(request, food, establishment);
+        food.setVegetarian(request.vegetarian());
+        food.setCalories(request.calories());
+        food.setWeight(request.weight());
+        foodRepository.save(food);
+    }
+
+    @Override
+    public void check(Long itemEstId, Long estId) {
+        accessControlService.check(itemEstId, estId);
     }
 }

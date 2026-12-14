@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "pharmacy")
+@Table(name = "medicine")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

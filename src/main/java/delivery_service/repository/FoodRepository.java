@@ -9,8 +9,5 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface FoodRepository extends JpaRepository<Food, Long> {
-    Optional<Food> findBySku(String sku);
-
-    List<Food> findByActiveTrue();
+public interface FoodRepository extends BaseItemRepository<Food> {
 }

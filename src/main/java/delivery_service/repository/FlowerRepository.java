@@ -10,8 +10,5 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface FlowerRepository extends JpaRepository<Flower, Long> {
-    Optional<Flower> findBySku(String sku);
-
-    List<Flower> findByActiveTrue();
+public interface FlowerRepository extends BaseItemRepository<Flower> {
 }

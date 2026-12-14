@@ -7,11 +7,8 @@ import delivery_service.enums.ORDER_STATUS;
 import delivery_service.exception.*;
 import delivery_service.repository.OrderPartRepository;
 import delivery_service.repository.OrderRepository;
-import delivery_service.repository.ServicesInterface;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
